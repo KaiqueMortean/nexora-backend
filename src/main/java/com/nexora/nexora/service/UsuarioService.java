@@ -1,5 +1,3 @@
-
-
 package com.nexora.nexora.service;
 
 import com.nexora.nexora.repository.UsuarioRepository;
@@ -58,7 +56,6 @@ public class UsuarioService {
         usuario.setId(null);
         usuario.setEmpresa(empresa);
 
-        // Cadastro interno: usar somente em fluxo autorizado.
         usuario.setSenha(
                 passwordEncoder.encode(usuario.getSenha())
         );
@@ -66,26 +63,44 @@ public class UsuarioService {
         return repository.save(usuario);
     }
 
+
     public Usuario autenticar(String email, String senha) {
+
+        System.out.println("===== TESTE LOGIN =====");
+        System.out.println("Email recebido: " + email);
+        System.out.println("Senha recebida: " + senha);
 
         Usuario usuario = repository
                 .findByEmail(email)
                 .orElse(null);
 
+        System.out.println("Usuário encontrado: " + (usuario != null));
+
         if (usuario == null) {
             return null;
         }
 
-        if (!passwordEncoder.matches(senha, usuario.getSenha())) {
+        System.out.println("Hash salvo no banco: " + usuario.getSenha());
+
+        boolean senhaConfere = passwordEncoder.matches(
+                senha,
+                usuario.getSenha()
+        );
+
+        System.out.println("Senha confere? " + senhaConfere);
+
+        if (!senhaConfere) {
             return null;
         }
 
         return usuario;
     }
 
+
     public Usuario buscarPorEmail(String email) {
         return repository.findByEmail(email).orElse(null);
     }
+
 
     public Usuario salvarNaEmpresa(
             Usuario usuario,
@@ -105,16 +120,12 @@ public class UsuarioService {
             );
         }
 
-        // Impede que o cliente escolha o ID do usuário
         usuario.setId(null);
 
-        // Vincula à empresa do administrador autenticado
         usuario.setEmpresa(empresa);
 
-        // Todo novo funcionário será VENDEDOR
         usuario.setTipo(TipoUsuario.VENDEDOR);
 
-        // Criptografa a senha antes de salvar
         usuario.setSenha(
                 passwordEncoder.encode(usuario.getSenha())
         );

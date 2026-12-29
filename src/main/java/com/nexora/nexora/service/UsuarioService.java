@@ -66,30 +66,15 @@ public class UsuarioService {
 
     public Usuario autenticar(String email, String senha) {
 
-        System.out.println("===== TESTE LOGIN =====");
-        System.out.println("Email recebido: " + email);
-        System.out.println("Senha recebida: " + senha);
-
         Usuario usuario = repository
                 .findByEmail(email)
                 .orElse(null);
-
-        System.out.println("Usuário encontrado: " + (usuario != null));
 
         if (usuario == null) {
             return null;
         }
 
-        System.out.println("Hash salvo no banco: " + usuario.getSenha());
-
-        boolean senhaConfere = passwordEncoder.matches(
-                senha,
-                usuario.getSenha()
-        );
-
-        System.out.println("Senha confere? " + senhaConfere);
-
-        if (!senhaConfere) {
+        if (!passwordEncoder.matches(senha, usuario.getSenha())) {
             return null;
         }
 
